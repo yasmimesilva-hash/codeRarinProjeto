@@ -1,0 +1,6 @@
+@codeRarinProjeto_HostAddress = http://localhost:5157
+
+GET {{codeRarinProjeto_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
