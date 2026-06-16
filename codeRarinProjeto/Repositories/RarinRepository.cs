@@ -69,6 +69,7 @@ namespace codeRarinProjeto.Repositories
 
         public async Task<RarinResponseViewModel> CadastrarAsync(RarinRequestViewModel rarin)
         {
+                              
             var novaRoupa = new Roupa
             {
                 Nome = rarin.Nome,
@@ -94,9 +95,23 @@ namespace codeRarinProjeto.Repositories
             return roupas.Select(MapToResponse);
         }
 
-        public Task<bool> RemoverAsync(int id)
+        public async Task<bool> RemoverAsync(int id)
         {
-            throw new NotImplementedException();
+            var roupa = await _context.Roupas.Include(r => r.Categoria).Include(r => r.RoupaImagens) .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (roupa == null)
+                throw new KeyNotFoundException(" Roupa não encontrada");
+
+            if (roupa.RoupaImagens.Any())
+                _context.RoupaImagens.RemoveRange(roupa.RoupaImagens);
+
+            if (roupa.Categoria.Any())
+                roupa.Categoria.Clear();  
+            
+            _context.Roupas.Remove(roupa);
+            await _context.SaveChangesAsync();
+
+            return true;
         }
 
 

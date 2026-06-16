@@ -1,4 +1,6 @@
-﻿using codeRarinProjeto.Interfaces;
+﻿using codeRarinProjeto.Domains;
+using codeRarinProjeto.Interfaces;
+using codeRarinProjeto.Repositories;
 using codeRarinProjeto.ViewModels;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -74,9 +76,59 @@ namespace codeRarinProjeto.Controllers
             }
             catch (Exception  ex)
             {
-                return StatusCode(500, new {mensagem ="Erro ao atualizar o roupa", erro = ex.Message});
+                return StatusCode(500, new {mensagem ="Erro ao atualizar a roupa", erro = ex.Message});
             }
         }
+
+
+        [HttpPost]
+
+        public async Task<IActionResult> Post(RarinRequestViewModel request)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            try
+            {
+                var roupa = await _rarinRepository.CadastrarAsync(request);
+                return CreatedAtAction(nameof(GetById), new {id = roupa.Id},roupa);
+            }
+            catch (ArgumentException ex)
+            {
+
+               return BadRequest(new {mansagem = ex.Message});
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode(500, new { mensagem = "Erro ao cadastrar a roupa", erro = ex.Message });
+            }
+        }
+
+
+
+        [HttpDelete("{id}")]
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                var resultado = await _rarinRepository.RemoverAsync(id);
+
+                if (!resultado)
+                    return NotFound(new { mensagem = " Roupa não encontrada" });
+
+                return Ok(new { mensagem = "Roupa deletada com sucesso" });
+            }
+            catch (Exception ex)
+            {
+
+              return StatusCode(500, new { mensagem = "Erro ao excluir o bolo", erro = ex.Message});
+            }
+        }   
+
+
+
         }
     }
 
